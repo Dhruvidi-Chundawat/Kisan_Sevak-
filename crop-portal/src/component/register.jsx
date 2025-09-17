@@ -1,15 +1,57 @@
 import React, { useState } from "react";
 import './register.css';
 
-function Register() {
-  const statesOfIndia = [
-    "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh",
-    "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka", 
-    "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", 
-    "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", 
-    "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal", "Delhi"
-  ];
+const labels = {
+  en: {
+    heading: "Registration",
+    name: "Name",
+    contact: "Contact Number",
+    area: "Area of Land (in hectares)",
+    address: "Address",
+    selectState: "Select State",
+    submit: "Submit",
+    placeholder: {
+      name: "Your Name",
+      contact: "Contact",
+      area: "Land Area",
+      address: "Your Address"
+    }
+  },
+  hi: {
+    heading: "पंजीकरण",
+    name: "नाम",
+    contact: "संपर्क नंबर",
+    area: "भूमि का क्षेत्र (हेक्टेयर में)",
+    address: "पता",
+    selectState: "राज्य चुनें",
+    submit: "सबमिट करें",
+    placeholder: {
+      name: "अपना नाम",
+      contact: "संपर्क",
+      area: "भूमि क्षेत्र",
+      address: "अपना पता"
+    }
+  }
+};
 
+const statesOfIndia = {
+  en: [
+    "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh",
+    "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka",
+    "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram",
+    "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana",
+    "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal", "Delhi"
+  ],
+  hi: [
+    "आंध्र प्रदेश", "अरुणाचल प्रदेश", "असम", "बिहार", "छत्तीसगढ़",
+    "गोवा", "गुजरात", "हरियाणा", "हिमाचल प्रदेश", "झारखंड", "कर्नाटक",
+    "केरल", "मध्य प्रदेश", "महाराष्ट्र", "मणिपुर", "मेघालय", "मिजोरम",
+    "नागालैंड", "ओडिशा", "पंजाब", "राजस्थान", "सिक्किम", "तमिलनाडु", "तेलंगाना",
+    "त्रिपुरा", "उत्तर प्रदेश", "उत्तराखंड", "पश्चिम बंगाल", "दिल्ली"
+  ]
+};
+
+function Register({ lang = "en" }) {
   const [form, setForm] = useState({
     name: "",
     contact: "",
@@ -24,68 +66,71 @@ function Register() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // submit logic
-    alert("Form submitted!");
+    alert(lang === "hi" ? "फॉर्म सबमिट किया गया!" : "Form submitted!");
   };
+
+  const text = labels[lang];
+  const stateOptions = statesOfIndia[lang] || statesOfIndia.en;
 
   return (
     <div className="register-form-container">
       <form onSubmit={handleSubmit}>
-        <h2>पंजीकरण / Registration</h2>
-        <label>नाम / Name:</label>
+        <h2>{text.heading}</h2>
+
+        <label>{text.name}:</label>
         <input
           type="text"
           name="name"
           value={form.name}
           onChange={handleChange}
-          placeholder="अपना नाम / Your Name"
+          placeholder={text.placeholder.name}
           required
         /><br />
 
-        <label>संपर्क नंबर / Contact Number:</label>
+        <label>{text.contact}:</label>
         <input
           type="text"
           name="contact"
           value={form.contact}
           onChange={handleChange}
-          placeholder="संपर्क / Contact"
+          placeholder={text.placeholder.contact}
           required
         /><br />
 
-        <label>भूमि का क्षेत्र (हेक्टेयर में) / Area of Land (in hectares):</label>
+        <label>{text.area}:</label>
         <input
           type="text"
           name="area"
           value={form.area}
           onChange={handleChange}
-          placeholder="भूमि क्षेत्र / Land Area"
+          placeholder={text.placeholder.area}
           required
         /><br />
 
-        <label>पता / Address:</label>
+        <label>{text.address}:</label>
         <input
           type="text"
           name="address"
           value={form.address}
           onChange={handleChange}
-          placeholder="अपना पता / Your Address"
+          placeholder={text.placeholder.address}
           required
         /><br />
 
-        <label>राज्य चुनें / Select State:</label>
+        <label>{text.selectState}:</label>
         <select
           name="state"
           value={form.state}
           onChange={handleChange}
           required
         >
-          <option value="">राज्य चुनें / Select State</option>
-          {statesOfIndia.map((state) => (
+          <option value="">{text.selectState}</option>
+          {stateOptions.map((state) => (
             <option key={state} value={state}>{state}</option>
           ))}
         </select><br />
 
-        <button type="submit">सबमिट करें / Submit</button>
+        <button type="submit">{text.submit}</button>
       </form>
     </div>
   );

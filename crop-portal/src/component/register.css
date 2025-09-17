@@ -4,6 +4,10 @@ body {
   min-height: 100vh;
   background: linear-gradient(110deg, #e0e7ff 0%, #b2f2ff 100%);
   font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+  display: flex;
+  justify-content:  cer;
+  align-items: center;
+  height: 100vh;
 }
 
 .register-form-container {

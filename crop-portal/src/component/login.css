@@ -1,0 +1,58 @@
+.login-form-container {
+  max-width: 400px;
+  margin: 50px auto;
+  background: white;
+  padding: 30px 25px;
+  border-radius: 12px;
+  box-shadow: 0 6px 30px rgba(0,0,0,0.13);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.login-form-container h2 {
+  text-align: center;
+  color: #233e84;
+  margin-bottom: 20px;
+  font-weight: 600;
+}
+
+.login-form-container label {
+  display: block;
+  margin: 15px 0 7px 0;
+  font-weight: 500;
+  color: #2d3142;
+}
+
+.login-form-container input {
+  width: 100%;
+  font-size: 16px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  outline: none;
+  margin-bottom: 12px;
+  background: #f8fafc;
+  color: #273043;
+  transition: border-color 0.2s;
+}
+
+.login-form-container input:focus {
+  border-color: #8cc0de;
+  background: #eef6fb;
+}
+
+.login-form-container button {
+  width: 100%;
+  padding: 12px 0;
+  background: #233e84;
+  color: white;
+  font-weight: 600;
+  font-size: 18px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.login-form-container button:hover {
+  background: #3956c8;
+}
