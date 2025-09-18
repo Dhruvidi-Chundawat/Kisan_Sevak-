@@ -1,0 +1,11 @@
+curl -X POST "http://localhost:8000/signup" ^
+-H "Content-Type: application/json" ^
+-d "{
+    \"phone_number\": \"9876543210\",
+    \"password\": \"password123\",
+    \"first_name\": \"John\",
+    \"last_name\": \"Patel\",
+    \"state\": \"Gujarat\",
+    \"district\": \"Ahmedabad\",
+    \"land_area\": \"5.5\"
+}"
