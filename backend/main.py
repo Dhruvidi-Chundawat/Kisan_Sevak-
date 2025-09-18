@@ -6,9 +6,11 @@ from datetime import datetime, timedelta
 import uvicorn
 import logging
 from contextlib import asynccontextmanager
+from typing import List
 from db import (
-    User, UserLogin, UserResponse, 
-    create_user, get_user_by_email, get_user_by_id,
+    User, UserLogin, UserResponse, UserUpdate,
+    create_user, get_user_by_phone, get_user_by_id,
+    update_user_profile, get_all_users,
     connect_to_mongo, close_mongo_connection
 )
 
@@ -31,7 +33,7 @@ async def lifespan(app: FastAPI):
     # Shutdown
     await close_mongo_connection()
 
-app = FastAPI(title="Authentication API", lifespan=lifespan)
+app = FastAPI(title="Farmer Registration API", lifespan=lifespan)
 
 def verify_password(plain_password, hashed_password):
     return pwd_context.verify(plain_password, hashed_password)
@@ -71,22 +73,28 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
 @app.post("/signup", response_model=dict)
 async def signup(user: User):
     try:
-        logger.info(f"Signup attempt for email: {user.email}")
+        logger.info(f"Registration attempt for phone: {user.phone_number}")
         
-        existing_user = await get_user_by_email(user.email)
+        existing_user = await get_user_by_phone(user.phone_number)
         if existing_user:
-            logger.warning(f"Email already registered: {user.email}")
+            logger.warning(f"Phone number already registered: {user.phone_number}")
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Email already registered"
+                detail="Phone number already registered"
             )
         
         hashed_password = get_password_hash(user.password)
         user_data = {
-            "email": user.email,
-            "name": user.name,
+            "phone_number": user.phone_number,
             "hashed_password": hashed_password,
-            "created_at": datetime.utcnow()
+            "first_name": user.first_name or "",
+            "middle_name": user.middle_name or "",
+            "last_name": user.last_name or "",
+            "state": user.state or "",
+            "district": user.district or "",
+            "land_area": user.land_area or "",
+            "created_at": datetime.utcnow(),
+            "updated_at": datetime.utcnow()
         }
         
         user_id = await create_user(user_data)
@@ -95,37 +103,42 @@ async def signup(user: User):
             data={"sub": user_id}, expires_delta=access_token_expires
         )
         
-        logger.info(f"User created successfully: {user_id}")
+        logger.info(f"User registered successfully: {user_id}")
         return {
-            "message": "User created successfully",
+            "message": "User registered successfully",
             "access_token": access_token,
             "token_type": "bearer",
             "user": {
                 "id": user_id,
-                "email": user.email,
-                "name": user.name
+                "phone_number": user.phone_number,
+                "first_name": user.first_name or "",
+                "middle_name": user.middle_name or "",
+                "last_name": user.last_name or "",
+                "state": user.state or "",
+                "district": user.district or "",
+                "land_area": user.land_area or ""
             }
         }
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Signup error: {str(e)}")
+        logger.error(f"Registration error: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Internal server error: {str(e)}"
+            detail=f"Registration failed: {str(e)}"
         )
 
 @app.post("/login", response_model=dict)
 async def login(user_credentials: UserLogin):
     try:
-        logger.info(f"Login attempt for email: {user_credentials.email}")
+        logger.info(f"Login attempt for phone: {user_credentials.phone_number}")
         
-        user = await get_user_by_email(user_credentials.email)
+        user = await get_user_by_phone(user_credentials.phone_number)
         if not user or not verify_password(user_credentials.password, user["hashed_password"]):
-            logger.warning(f"Failed login attempt for: {user_credentials.email}")
+            logger.warning(f"Failed login attempt for: {user_credentials.phone_number}")
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Incorrect email or password",
+                detail="Incorrect phone number or password",
                 headers={"WWW-Authenticate": "Bearer"},
             )
         
@@ -134,15 +147,20 @@ async def login(user_credentials: UserLogin):
             data={"sub": user["id"]}, expires_delta=access_token_expires
         )
         
-        logger.info(f"Successful login for: {user_credentials.email}")
+        logger.info(f"Successful login for: {user_credentials.phone_number}")
         return {
             "message": "Login successful",
             "access_token": access_token,
             "token_type": "bearer",
             "user": {
                 "id": user["id"],
-                "email": user["email"],
-                "name": user["name"]
+                "phone_number": user["phone_number"],
+                "first_name": user.get("first_name", ""),
+                "middle_name": user.get("middle_name", ""),
+                "last_name": user.get("last_name", ""),
+                "state": user.get("state", ""),
+                "district": user.get("district", ""),
+                "land_area": user.get("land_area", "")
             }
         }
     except HTTPException:
@@ -151,20 +169,76 @@ async def login(user_credentials: UserLogin):
         logger.error(f"Login error: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Internal server error: {str(e)}"
+            detail=f"Login failed: {str(e)}"
         )
 
 @app.get("/me", response_model=UserResponse)
 async def get_current_user_info(current_user: dict = Depends(get_current_user)):
     return UserResponse(
         id=current_user["id"],
-        email=current_user["email"],
-        name=current_user["name"]
+        phone_number=current_user["phone_number"],
+        first_name=current_user.get("first_name", ""),
+        middle_name=current_user.get("middle_name", ""),
+        last_name=current_user.get("last_name", ""),
+        state=current_user.get("state", ""),
+        district=current_user.get("district", ""),
+        land_area=current_user.get("land_area", "")
     )
+
+@app.put("/profile", response_model=dict)
+async def update_profile(
+    update_data: UserUpdate,
+    current_user: dict = Depends(get_current_user)
+):
+    try:
+        update_dict = update_data.dict(exclude_unset=True)
+        update_dict["updated_at"] = datetime.utcnow()
+        
+        success = await update_user_profile(current_user["id"], update_dict)
+        if success:
+            return {"message": "Profile updated successfully"}
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="No changes made"
+            )
+    except Exception as e:
+        logger.error(f"Profile update error: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Update failed: {str(e)}"
+        )
+
+@app.get("/users", response_model=List[UserResponse])
+async def get_users(
+    skip: int = 0,
+    limit: int = 100,
+    current_user: dict = Depends(get_current_user)
+):
+    try:
+        users = await get_all_users(skip=skip, limit=limit)
+        return [
+            UserResponse(
+                id=user["id"],
+                phone_number=user["phone_number"],
+                first_name=user.get("first_name", ""),
+                middle_name=user.get("middle_name", ""),
+                last_name=user.get("last_name", ""),
+                state=user.get("state", ""),
+                district=user.get("district", ""),
+                land_area=user.get("land_area", "")
+            ) for user in users
+        ]
+    except Exception as e:
+        logger.error(f"Get users error: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to fetch users: {str(e)}"
+        )
 
 @app.get("/")
 async def root():
-    return {"message": "Authentication API is running"}
+    return {"message": "Farmer Registration API is running"}
 
 @app.get("/health")
 async def health_check():
