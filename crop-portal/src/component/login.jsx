@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import "./login.css";
 
 const labels = {
@@ -13,7 +14,9 @@ const labels = {
     invalidContact: "Please enter a valid 10-digit contact number.",
     emptyUsername: "Please enter a username.",
     loginSuccess: "Login successful!",
-    invalidOtp: "Invalid OTP. Please try again."
+    invalidOtp: "Invalid OTP. Please try again.",
+    newUserPrompt: "New User? ",
+    registerHere: "Register Here",
   },
   hi: {
     heading: "लॉगिन",
@@ -26,8 +29,10 @@ const labels = {
     invalidContact: "कृपया 10 अंकों वाला मान्य संपर्क नंबर दर्ज करें।",
     emptyUsername: "कृपया उपयोगकर्ता नाम दर्ज करें।",
     loginSuccess: "सफलतापूर्वक लॉगिन किया गया!",
-    invalidOtp: "अमान्य OTP। कृपया पुनः प्रयास करें।"
-  }
+    invalidOtp: "अमान्य OTP। कृपया पुनः प्रयास करें।",
+    newUserPrompt: "नया उपयोगकर्ता? ",
+    registerHere: "यहाँ पंजीकरण करें",
+  },
 };
 
 function Login({ lang = "en" }) {
@@ -67,61 +72,71 @@ function Login({ lang = "en" }) {
   };
 
   return (
-    <div className="login-form-container">
-      {step === 1 && (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            sendOtp();
-          }}
-        >
-          <h2>{text.heading}</h2>
+    <div className="page-container">
+      <div className="login-form-container">
+        {step === 1 && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              sendOtp();
+            }}
+            autoComplete="off"
+          >
+            <h2>{text.heading}</h2>
 
-          <label>{text.username}:</label>
-          <input
-            type="text"
-            name="username"
-            value={userData.username}
-            onChange={handleChange}
-            placeholder={text.username}
-            required
-          />
-          <br />
+            <label>{text.username}:</label>
+            <input
+              type="text"
+              name="username"
+              value={userData.username}
+              onChange={handleChange}
+              placeholder={text.username}
+              required
+            />
+            <br />
 
-          <label>{text.contact}:</label>
-          <input
-            type="text"
-            name="contact"
-            value={userData.contact}
-            onChange={handleChange}
-            placeholder={text.contact}
-            maxLength={10}
-            pattern="\d{10}"
-            title="Please enter exactly 10 digits"
-            required
-          />
-          <br />
+            <label>{text.contact}:</label>
+            <input
+              type="text"
+              name="contact"
+              value={userData.contact}
+              onChange={handleChange}
+              placeholder={text.contact}
+              maxLength={10}
+              pattern="\d{10}"
+              title="Please enter exactly 10 digits"
+              required
+            />
+            <br />
 
-          <button type="submit">{text.otpSend}</button>
-        </form>
-      )}
+            <button type="submit">{text.otpSend}</button>
 
-      {step === 2 && (
-        <form onSubmit={verifyOtp}>
-          <h2>{text.otpVerify}</h2>
-          <label>{text.enterOtp}:</label>
-          <input
-            type="text"
-            value={otp}
-            onChange={(e) => setOtp(e.target.value)}
-            placeholder={text.enterOtp}
-            required
-          />
-          <br />
+            <div style={{ marginTop: "1rem", fontSize: "0.9rem" }}>
+              {text.newUserPrompt}
+              <Link to={`/register?lang=${lang}`} style={{ color: "#4caf50", textDecoration: "underline" }}>
+                {text.registerHere}
+              </Link>
+            </div>
+          </form>
+        )}
 
-          <button type="submit">{text.loginBtn}</button>
-        </form>
-      )}
+        {step === 2 && (
+          <form onSubmit={verifyOtp}>
+            <h2>{text.otpVerify}</h2>
+            <label>{text.enterOtp}:</label>
+            <input
+              type="text"
+              value={otp}
+              onChange={(e) => setOtp(e.target.value)}
+              placeholder={text.enterOtp}
+              required
+            />
+            <br />
+
+            <button type="submit">{text.loginBtn}</button>
+          </form>
+        )}
+      </div>
     </div>
   );
 }

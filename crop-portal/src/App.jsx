@@ -1,34 +1,41 @@
 import React, { useState, useEffect } from "react";
-import { Routes, Route, Link, useNavigate, useLocation } from "react-router-dom";
+import { Routes, Route, useNavigate, useLocation } from "react-router-dom";
+import Navbar from "./component/navbar.jsx"; // Adjust path as per your project
 import Home from "./pages/home.jsx";
 import About from "./pages/about.jsx";
 import Register from "./component/register.jsx";
 import Login from "./component/login.jsx";
+import Guideline from "./pages/guideline.jsx";
+import FAQ from "./pages/faq.jsx";
 
 const navLabels = {
   en: {
     home: "Home",
+    about: "About",
+    faq: "FAQ",
+    guideline: "Guidelines",
     login: "Login",
     register: "Register",
-    about: "About",
-    languageLabel: "Language"
+    languageLabel: "Language",
   },
   hi: {
     home: "होम",
+    about: "अबाउट",
+    faq: "अक्सर पूछे जाने वाले प्रश्न",
+    guideline: "निर्देश",
     login: "लॉगिन",
     register: "रजिस्टर",
-    about: "अबाउट",
-    languageLabel: "भाषा"
-  }
+    languageLabel: "भाषा",
+  },
 };
 
 function App() {
   const navigate = useNavigate();
   const location = useLocation();
 
+  // Extract lang from URL or default to 'en'
   const urlParams = new URLSearchParams(location.search);
   const initialLang = urlParams.get("lang") || "en";
-
   const [language, setLanguage] = useState(initialLang);
 
   useEffect(() => {
@@ -43,56 +50,16 @@ function App() {
 
   return (
     <>
-      <nav
-        style={{
-          padding: "12px 30px",
-          background: "#233e84",
-          color: "white",
-          fontFamily: "Arial, sans-serif",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between"
-        }}
-      >
-        <div>
-          <Link to="/" style={{ color: "white", fontWeight: "600", textDecoration: "none", marginRight: "15px" }}>
-            {labels.home}
-          </Link>
-          <Link to="/login" style={{ color: "white", fontWeight: "600", textDecoration: "none", marginRight: "15px" }}>
-            {labels.login}
-          </Link>
-          <Link to="/register" style={{ color: "white", fontWeight: "600", textDecoration: "none", marginRight: "15px" }}>
-            {labels.register}
-          </Link>
-          <Link to="/about" style={{ color: "white", fontWeight: "600", textDecoration: "none" }}>
-            {labels.about}
-          </Link>
-        </div>
-        <div>
-          <label htmlFor="language-select" style={{ marginRight: "8px", fontWeight: "600" }}>
-            {labels.languageLabel} / भाषा:
-          </label>
-          <select
-            id="language-select"
-            value={language}
-            onChange={handleLanguageChange}
-            style={{ borderRadius: "6px", border: "none", padding: "4px 8px" }}
-          >
-            <option value="en">English</option>
-            <option value="hi">हिन्दी</option>
-          </select>
-        </div>
-      </nav>
+      <Navbar labels={labels} language={language} onLanguageChange={handleLanguageChange} />
 
-      
-        <Routes>
-  <Route path="/" element={<Home lang={language} />} />
-  <Route path="/login" element={<Login lang={language} />} />
-  <Route path="/register" element={<Register lang={language} />} />
-  <Route path="/about" element={<About lang={language} />} />
-</Routes>
-
-      
+      <Routes>
+        <Route path="/" element={<Home lang={language} />} />
+        <Route path="/about" element={<About lang={language} />} />
+        <Route path="/faq" element={<FAQ lang={language} />} />
+        <Route path="/guideline" element={<Guideline lang={language} />} />
+        <Route path="/login" element={<Login lang={language} />} />
+        <Route path="/register" element={<Register lang={language} />} />
+      </Routes>
     </>
   );
 }
