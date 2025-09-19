@@ -1,66 +1,98 @@
-import React, { useState, useEffect } from "react";
-import { Routes, Route, useNavigate, useLocation } from "react-router-dom";
-import Navbar from "./component/navbar.jsx"; // Adjust path as per your project
-import Home from "./pages/home.jsx";
-import About from "./pages/about.jsx";
-import Register from "./component/register.jsx";
-import Login from "./component/login.jsx";
-import Guideline from "./pages/guideline.jsx";
-import FAQ from "./pages/faq.jsx";
+import React, { useState, useEffect } from 'react';
+import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import Navbar from './component/navbar';
+import Home from './pages/home';
+import Login from './component/login';
+import Register from './component/register';
+import Guidelines from './pages/guideline';
+import About from './pages/about';
+import FAQ from './pages/faq';
+import Dashboard from './pages/dashboard'; // Add this import
+import './App.css';
 
-const navLabels = {
-  en: {
-    home: "Home",
-    about: "About",
-    faq: "FAQ",
-    guideline: "Guidelines",
-    login: "Login",
-    register: "Register",
-    languageLabel: "Language",
-  },
-  hi: {
-    home: "होम",
-    about: "अबाउट",
-    faq: "अक्सर पूछे जाने वाले प्रश्न",
-    guideline: "निर्देश",
-    login: "लॉगिन",
-    register: "रजिस्टर",
-    languageLabel: "भाषा",
-  },
-};
+// Custom hook to get URL parameters
+function useQuery() {
+  return new URLSearchParams(useLocation().search);
+}
 
 function App() {
+  const query = useQuery();
   const navigate = useNavigate();
   const location = useLocation();
+  const [lang, setLang] = useState('en');
 
-  // Extract lang from URL or default to 'en'
-  const urlParams = new URLSearchParams(location.search);
-  const initialLang = urlParams.get("lang") || "en";
-  const [language, setLanguage] = useState(initialLang);
-
+  // Set language from URL parameter or default to 'en'
   useEffect(() => {
-    navigate(`${location.pathname}?lang=${language}`, { replace: true });
-  }, [language, navigate, location.pathname]);
+    const urlLang = query.get('lang');
+    if (urlLang && (urlLang === 'en' || urlLang === 'hi')) {
+      setLang(urlLang);
+    }
+  }, [query]);
 
-  const handleLanguageChange = (e) => {
-    setLanguage(e.target.value);
+  // Toggle language function
+  const toggleLanguage = () => {
+    const newLang = lang === 'en' ? 'hi' : 'en';
+    setLang(newLang);
+    
+    // Update URL with new language parameter
+    const currentPath = location.pathname;
+    const newUrl = `${currentPath}?lang=${newLang}`;
+    
+    navigate(`${currentPath}?lang=${newLang}`, { replace: true });
   };
 
-  const labels = navLabels[language];
+  // Check if we're on dashboard page to hide navbar
+  const isDashboard = location.pathname === '/dashboard';
 
   return (
-    <>
-      <Navbar labels={labels} language={language} onLanguageChange={handleLanguageChange} />
+    <div className="App">
+      {!isDashboard && <Navbar lang={lang} toggleLanguage={toggleLanguage} />}
+      <main className={isDashboard ? "" : "main-content"}>
+        <div className={isDashboard ? "" : "page-wrapper"}>
+          <Routes>
+            <Route path="/" element={<Home lang={lang} />} />
+            <Route path="/about" element={<About lang={lang} />} />
+            <Route path="/faq" element={<FAQ lang={lang} />} />
+            <Route path="/login" element={<Login lang={lang} />} />
+            <Route path="/register" element={<Register lang={lang} />} />
+            <Route path="/guidelines" element={<Guidelines lang={lang} />} />
+            <Route path="/dashboard" element={<Dashboard lang={lang} />} />
+            <Route path="*" element={<NotFound lang={lang} />} />
+          </Routes>
+        </div>
+      </main>
+    </div>
+  );
+}
 
-      <Routes>
-        <Route path="/" element={<Home lang={language} />} />
-        <Route path="/about" element={<About lang={language} />} />
-        <Route path="/faq" element={<FAQ lang={language} />} />
-        <Route path="/guideline" element={<Guideline lang={language} />} />
-        <Route path="/login" element={<Login lang={language} />} />
-        <Route path="/register" element={<Register lang={language} />} />
-      </Routes>
-    </>
+// 404 Not Found Component
+function NotFound({ lang }) {
+  const texts = {
+    en: {
+      title: "Page Not Found",
+      message: "The page you're looking for doesn't exist.",
+      backButton: "Go Back Home"
+    },
+    hi: {
+      title: "पेज नहीं मिला",
+      message: "जो पेज आप खोज रहे हैं वह मौजूद नहीं है।",
+      backButton: "होम पर वापस जाएं"
+    }
+  };
+
+  const t = texts[lang];
+
+  return (
+    <div className="not-found-container">
+      <div className="not-found-content">
+        <h1 className="not-found-title">404</h1>
+        <h2 className="not-found-subtitle">{t.title}</h2>
+        <p className="not-found-message">{t.message}</p>
+        <a href={`/?lang=${lang}`} className="not-found-button">
+          {t.backButton}
+        </a>
+      </div>
+    </div>
   );
 }
 

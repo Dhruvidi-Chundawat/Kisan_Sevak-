@@ -1,56 +1,131 @@
-.guideline-container {
-  max-width: 900px;
+/* Guidelines page container */
+.guidelines-page-container {
+  max-width: 1100px;
   margin: 2rem auto;
-  padding: 2rem 3rem;
-  background-color: rgba(243, 250, 241, 0.85);
-  border-radius: 12px;
-  box-shadow: 0 0 15px rgba(74, 125, 68, 0.2);
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  color: rgba(35, 90, 35, 0.9);
+  padding: 1.5rem 20px;
+  background-color: rgba(245, 255, 245, 0.85);
+  border-radius: 10px;
+  box-shadow: 0 0 20px rgba(110, 165, 90, 0.2);
+  min-height: 80vh;
 }
 
-.guideline-title {
+/* Header styling */
+.guidelines-header {
   text-align: center;
-  color: rgba(45, 87, 44, 0.9);
   margin-bottom: 2rem;
-  font-size: 2.2rem;
+  color: #2e7d32;
+  font-size: 2.5rem;
   font-weight: 700;
-  letter-spacing: 1px;
 }
 
-.guideline-intro {
-  font-size: 1.2rem;
-  margin-bottom: 2.5rem;
-  color: rgba(56, 100, 56, 0.9);
+/* Content sections */
+.guidelines-section {
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  background-color: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(46, 125, 50, 0.1);
 }
 
-.guideline-step,
-.guideline-feature {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin-bottom: 1.8rem;
-  border-left: 5px solid rgba(74, 125, 68, 0.75);
-  padding-left: 12px;
+.guidelines-section h2 {
+  color: #2e7d32;
+  font-size: 1.8rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  border-bottom: 2px solid #4caf50;
+  padding-bottom: 0.5rem;
 }
 
-.guideline-step-title,
-.guideline-feature strong,
-.guideline-features-title {
-  color: rgba(53, 122, 56, 0.9);
-  font-weight: 700;
-  margin-bottom: 0.4rem;
+.guidelines-section h3 {
+  color: #388e3c;
+  font-size: 1.4rem;
+  font-weight: 500;
+  margin: 1.5rem 0 0.8rem 0;
 }
 
-.guideline-step-desc {
+.guidelines-section p {
+  color: #2e7d32;
   font-size: 1rem;
-  margin: 0;
-  color: rgba(37, 77, 37, 0.8);
+  line-height: 1.6;
+  margin-bottom: 1rem;
 }
 
-.guideline-footer {
-  margin-top: 3rem;
-  font-weight: 700;
-  color: rgba(31, 49, 116, 0.8);
-  text-align: center;
+.guidelines-section ul {
+  margin-left: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.guidelines-section li {
+  color: #2e7d32;
+  font-size: 1rem;
+  line-height: 1.5;
+  margin-bottom: 0.5rem;
+}
+
+/* Highlight boxes */
+.guidelines-highlight {
+  background-color: #e8f5e8;
+  border-left: 4px solid #4caf50;
+  padding: 1rem;
+  margin: 1rem 0;
+  border-radius: 4px;
+}
+
+.guidelines-warning {
+  background-color: #fff3e0;
+  border-left: 4px solid #ff9800;
+  padding: 1rem;
+  margin: 1rem 0;
+  border-radius: 4px;
+}
+
+.guidelines-important {
+  background-color: #ffebee;
+  border-left: 4px solid #f44336;
+  padding: 1rem;
+  margin: 1rem 0;
+  border-radius: 4px;
+}
+
+/* Navigation back button */
+.back-button {
+  display: inline-block;
+  background-color: #2e7d32;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 25px;
+  text-decoration: none;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  transition: all 0.3s ease;
+}
+
+.back-button:hover {
+  background-color: #256727;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(37, 103, 39, 0.4);
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .guidelines-page-container {
+    margin: 1rem;
+    padding: 1rem;
+  }
+  
+  .guidelines-header {
+    font-size: 2rem;
+  }
+  
+  .guidelines-section {
+    padding: 1rem;
+  }
+  
+  .guidelines-section h2 {
+    font-size: 1.5rem;
+  }
+  
+  .guidelines-section h3 {
+    font-size: 1.2rem;
+  }
 }

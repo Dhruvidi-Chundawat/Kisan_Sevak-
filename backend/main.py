@@ -1,4 +1,7 @@
+import pandas as pd
+import joblib
 from fastapi import FastAPI, HTTPException, Depends, status
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from passlib.context import CryptContext
 from jose import JWTError, jwt
@@ -7,6 +10,7 @@ import uvicorn
 import logging
 from contextlib import asynccontextmanager
 from typing import List
+from pydantic import BaseModel
 from db import (
     User, UserLogin, UserResponse, UserUpdate,
     create_user, get_user_by_phone, get_user_by_id,
@@ -14,10 +18,15 @@ from db import (
     connect_to_mongo, close_mongo_connection
 )
 
-# Configure logging
+# ==========================
+# Logging Configuration
+# ==========================
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+# ==========================
+# Security Configuration
+# ==========================
 SECRET_KEY = "4f1feeca525de4cdb064656007da3edac7895a87ff0ea865693300fb8b6e8f9c"
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
@@ -25,6 +34,16 @@ ACCESS_TOKEN_EXPIRE_MINUTES = 30
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 security = HTTPBearer()
 
+# ==========================
+# Load ML Model + Encoders
+# ==========================
+clf = joblib.load("models/crop_prediction_model.pkl")
+le_dict = joblib.load("models/label_encoders.pkl")
+target_le = joblib.load("models/target_encoder.pkl")
+
+# ==========================
+# FastAPI App Configuration
+# ==========================
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup
@@ -33,8 +52,28 @@ async def lifespan(app: FastAPI):
     # Shutdown
     await close_mongo_connection()
 
-app = FastAPI(title="Farmer Registration API", lifespan=lifespan)
+app = FastAPI(title="Farmer Registration + Crop Prediction API", lifespan=lifespan)
 
+origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:5174",
+    "http://127.0.0.1:5174",
+    "http://localhost:5175",
+    "http://127.0.0.1:5175",
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# ==========================
+# Security Helpers
+# ==========================
 def verify_password(plain_password, hashed_password):
     return pwd_context.verify(plain_password, hashed_password)
 
@@ -43,13 +82,9 @@ def get_password_hash(password):
 
 def create_access_token(data: dict, expires_delta: timedelta = None):
     to_encode = data.copy()
-    if expires_delta:
-        expire = datetime.utcnow() + expires_delta
-    else:
-        expire = datetime.utcnow() + timedelta(minutes=15)
+    expire = datetime.utcnow() + (expires_delta or timedelta(minutes=15))
     to_encode.update({"exp": expire})
-    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
-    return encoded_jwt
+    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
 
 async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
     credentials_exception = HTTPException(
@@ -70,19 +105,17 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
         raise credentials_exception
     return user
 
+# ==========================
+# Auth Endpoints
+# ==========================
 @app.post("/signup", response_model=dict)
 async def signup(user: User):
     try:
         logger.info(f"Registration attempt for phone: {user.phone_number}")
-        
         existing_user = await get_user_by_phone(user.phone_number)
         if existing_user:
-            logger.warning(f"Phone number already registered: {user.phone_number}")
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Phone number already registered"
-            )
-        
+            raise HTTPException(status_code=400, detail="Phone number already registered")
+
         hashed_password = get_password_hash(user.password)
         user_data = {
             "phone_number": user.phone_number,
@@ -96,14 +129,11 @@ async def signup(user: User):
             "created_at": datetime.utcnow(),
             "updated_at": datetime.utcnow()
         }
-        
         user_id = await create_user(user_data)
+
         access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-        access_token = create_access_token(
-            data={"sub": user_id}, expires_delta=access_token_expires
-        )
-        
-        logger.info(f"User registered successfully: {user_id}")
+        access_token = create_access_token({"sub": user_id}, access_token_expires)
+
         return {
             "message": "User registered successfully",
             "access_token": access_token,
@@ -119,35 +149,21 @@ async def signup(user: User):
                 "land_area": user.land_area or ""
             }
         }
-    except HTTPException:
-        raise
     except Exception as e:
-        logger.error(f"Registration error: {str(e)}")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Registration failed: {str(e)}"
-        )
+        logger.error(f"Signup error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Signup failed: {str(e)}")
 
 @app.post("/login", response_model=dict)
 async def login(user_credentials: UserLogin):
     try:
         logger.info(f"Login attempt for phone: {user_credentials.phone_number}")
-        
         user = await get_user_by_phone(user_credentials.phone_number)
         if not user or not verify_password(user_credentials.password, user["hashed_password"]):
-            logger.warning(f"Failed login attempt for: {user_credentials.phone_number}")
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Incorrect phone number or password",
-                headers={"WWW-Authenticate": "Bearer"},
-            )
-        
+            raise HTTPException(status_code=401, detail="Incorrect phone number or password")
+
         access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-        access_token = create_access_token(
-            data={"sub": user["id"]}, expires_delta=access_token_expires
-        )
-        
-        logger.info(f"Successful login for: {user_credentials.phone_number}")
+        access_token = create_access_token({"sub": user["id"]}, access_token_expires)
+
         return {
             "message": "Login successful",
             "access_token": access_token,
@@ -163,14 +179,9 @@ async def login(user_credentials: UserLogin):
                 "land_area": user.get("land_area", "")
             }
         }
-    except HTTPException:
-        raise
     except Exception as e:
         logger.error(f"Login error: {str(e)}")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Login failed: {str(e)}"
-        )
+        raise HTTPException(status_code=500, detail=f"Login failed: {str(e)}")
 
 @app.get("/me", response_model=UserResponse)
 async def get_current_user_info(current_user: dict = Depends(get_current_user)):
@@ -186,35 +197,20 @@ async def get_current_user_info(current_user: dict = Depends(get_current_user)):
     )
 
 @app.put("/profile", response_model=dict)
-async def update_profile(
-    update_data: UserUpdate,
-    current_user: dict = Depends(get_current_user)
-):
+async def update_profile(update_data: UserUpdate, current_user: dict = Depends(get_current_user)):
     try:
         update_dict = update_data.dict(exclude_unset=True)
         update_dict["updated_at"] = datetime.utcnow()
-        
         success = await update_user_profile(current_user["id"], update_dict)
         if success:
             return {"message": "Profile updated successfully"}
-        else:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="No changes made"
-            )
+        raise HTTPException(status_code=400, detail="No changes made")
     except Exception as e:
         logger.error(f"Profile update error: {str(e)}")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Update failed: {str(e)}"
-        )
+        raise HTTPException(status_code=500, detail=f"Update failed: {str(e)}")
 
 @app.get("/users", response_model=List[UserResponse])
-async def get_users(
-    skip: int = 0,
-    limit: int = 100,
-    current_user: dict = Depends(get_current_user)
-):
+async def get_users(skip: int = 0, limit: int = 100, current_user: dict = Depends(get_current_user)):
     try:
         users = await get_all_users(skip=skip, limit=limit)
         return [
@@ -231,18 +227,64 @@ async def get_users(
         ]
     except Exception as e:
         logger.error(f"Get users error: {str(e)}")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to fetch users: {str(e)}"
-        )
+        raise HTTPException(status_code=500, detail=f"Failed to fetch users: {str(e)}")
 
+# ==========================
+# Crop Prediction Endpoint
+# ==========================
+class CropInput(BaseModel):
+    Soil_Type: str
+    Irrigation_Method: str
+    Soil_pH: float
+    Nitrogen_Status: str
+    Phosphorus_Status: str
+    Potassium_Status: str
+    Season: str
+    Last_Crop: str
+    Avg_Temp: float
+    Rainfall: str
+    top_n: int = 3
+
+@app.post("/predict_crop", response_model=dict)
+async def predict_crop(input_data: CropInput, current_user: dict = Depends(get_current_user)):
+    try:
+        input_df = pd.DataFrame([input_data.dict(exclude={"top_n"})])
+
+        # Encode categorical features
+        for col in input_df.columns:
+            if col in le_dict:
+                if input_df.at[0, col] in le_dict[col].classes_:
+                    input_df[col] = le_dict[col].transform(input_df[col])
+                else:
+                    input_df[col] = 0  # unseen categories handled as 0
+
+        probs = clf.predict_proba(input_df)[0]
+        top_indices = probs.argsort()[::-1][:input_data.top_n]
+        predicted_crops = target_le.inverse_transform(top_indices)
+        top_probs = probs[top_indices]
+
+        results = [
+            {"crop": crop, "probability": float(prob)}
+            for crop, prob in zip(predicted_crops, top_probs)
+        ]
+        return {"message": "Crop prediction successful", "predictions": results}
+    except Exception as e:
+        logger.error(f"Prediction error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Prediction failed: {str(e)}")
+
+# ==========================
+# Utility Routes
+# ==========================
 @app.get("/")
 async def root():
-    return {"message": "Farmer Registration API is running"}
+    return {"message": "Farmer Registration + Crop Prediction API is running"}
 
 @app.get("/health")
 async def health_check():
     return {"status": "healthy", "timestamp": datetime.utcnow()}
 
+# ==========================
+# Run App
+# ==========================
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)
