@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import axios from "axios";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "./register.css";
 
 const indianStates = [
@@ -33,7 +33,7 @@ const labels = {
     emptyState: "Please select your state.",
     emptyDistrict: "Please enter your district.",
     emptyLandArea: "Please enter your land area.",
-    successMessage: "Registration successful! Please login.",
+    successMessage: "Registration successful! Redirecting to login...",
     errorMessage: "Registration failed. Please try again.",
     alreadyLogin: "Already have an account? ",
     loginHere: "Login Here",
@@ -60,7 +60,7 @@ const labels = {
     emptyState: "कृपया अपना राज्य चुनें।",
     emptyDistrict: "कृपया अपना जिला दर्ज करें।",
     emptyLandArea: "कृपया अपना भूमि क्षेत्रफल दर्ज करें।",
-    successMessage: "पंजीकरण सफल हुआ! कृपया लॉगिन करें।",
+    successMessage: "पंजीकरण सफल हुआ! लॉगिन पर रीडायरेक्ट कर रहे हैं...",
     errorMessage: "पंजीकरण विफल रहा। कृपया पुनः प्रयास करें।",
     alreadyLogin: "पहले से खाता है? ",
     loginHere: "यहाँ लॉगिन करें",
@@ -85,6 +85,8 @@ function Register({ lang = "en" }) {
   const [error, setError] = useState("");
   const [passwordsMatch, setPasswordsMatch] = useState(true);
 
+  // Add useNavigate hook for redirection
+  const navigate = useNavigate();
   const text = labels[lang];
 
   const handleChange = (e) => {
@@ -222,7 +224,10 @@ function Register({ lang = "en" }) {
       console.log("✅ API Success:", response.data);
       console.log("✅ Status:", response.status);
       
+      // Show success message
       setMessage(text.successMessage);
+      
+      // Clear form data
       setFormData({
         first_name: "",
         last_name: "",
@@ -234,6 +239,11 @@ function Register({ lang = "en" }) {
         land_area: "",
       });
       setPasswordsMatch(true);
+      
+      // Redirect to login page after 2 seconds
+      setTimeout(() => {
+        navigate(`/login?lang=${lang}`);
+      }, 2000);
       
     } catch (err) {
       console.log("=== ERROR DETAILS ===");
@@ -274,7 +284,14 @@ function Register({ lang = "en" }) {
       <div className="register-form-container">
         <h2>{text.heading}</h2>
         
-        {message && <div className="success-message">{message}</div>}
+        {message && (
+          <div className="success-message">
+            {message}
+            <div className="redirect-indicator">
+              <div className="spinner"></div>
+            </div>
+          </div>
+        )}
         {error && <div className="error-message">{error}</div>}
         
         {/* Add test button for debugging */}

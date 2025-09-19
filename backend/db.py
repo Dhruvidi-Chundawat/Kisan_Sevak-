@@ -8,7 +8,7 @@ import re
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-MONGO_URL = "mongodb+srv://prince0862gupta:princegupta297@cluster0.qikmp.mongodb.net/authdb?retryWrites=true&w=majority"
+MONGO_URL = "mongodb+srv://dhruvidichundawat:dhruvidichundawat@cluster0.a68proa.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0"
 DATABASE_NAME = "auth-db"
 USERS_COLLECTION = "users-db"
 
