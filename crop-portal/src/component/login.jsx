@@ -164,28 +164,6 @@ function Login({ lang = "en" }) {
     }
   };
 
-  const testLoginAPI = async () => {
-    const testData = {
-      phone_number: "6333333333",
-      password: "123456"
-    };
-
-    console.log("🧪 Testing login API with:", testData);
-    
-    try {
-      const response = await axios.post("http://localhost:8000/login", testData, {
-        headers: {
-          'Content-Type': 'application/json',
-        }
-      });
-      console.log("✅ Test Login Success:", response.data);
-      alert("Test login API call successful!");
-    } catch (error) {
-      console.error("❌ Test Login Error:", error.response?.data);
-      alert(`Test login failed: ${JSON.stringify(error.response?.data || error.message)}`);
-    }
-  };
-
   return (
     <div className="page-container">
       <div className="login-form-container">
@@ -201,10 +179,6 @@ function Login({ lang = "en" }) {
             </div>
           )}
           {error && <div className="error-message">{error}</div>}
-
-          <button type="button" onClick={testLoginAPI} className="test-api-button">
-            🧪 Test Login API
-          </button>
 
           <label>{text.phoneNumber}:</label>
           <input

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import ChatBot from "./component/ChatBot";
 import './dashboard.css';
 
 // Import profile avatar - adjust path if needed
@@ -54,11 +55,11 @@ function Dashboard({ lang = "en" }) {
       welcome: "Welcome back",
       dashboard: "Dashboard", 
       profile: "My Profile",
-      cropPrediction: "Crop Prediction",
       cropRecommendation: "Crop Recommendation", 
       diseaseDetection: "Disease Detection",
       community: "Community",
       marketplace: "Marketplace",
+      aiAssistant: "AI Assistant",
       logout: "Logout"
     },
     hi: {
@@ -70,6 +71,7 @@ function Dashboard({ lang = "en" }) {
       diseaseDetection: "रोग की पहचान",
       community: "समुदाय",
       marketplace: "बाज़ार",
+      aiAssistant: "AI सहायक",
       logout: "लॉग आउट"
     }
   };
@@ -78,11 +80,11 @@ function Dashboard({ lang = "en" }) {
 
   const sidebarItems = [
     { id: 'profile', name: t.profile, icon: '👤' },
-    { id: 'cropPrediction', name: t.cropPrediction, icon: '🌾' },
     { id: 'cropRecommendation', name: t.cropRecommendation, icon: '💡' },
     { id: 'diseaseDetection', name: t.diseaseDetection, icon: '🔍' },
     { id: 'community', name: t.community, icon: '👥' },
-    { id: 'marketplace', name: t.marketplace, icon: '🛒' }
+    { id: 'marketplace', name: t.marketplace, icon: '🛒' },
+    { id: 'aiAssistant', name: t.aiAssistant, icon: '🤖' }
   ];
 
   const handleLogout = () => {
@@ -143,6 +145,26 @@ function Dashboard({ lang = "en" }) {
               <p><strong>{pt.joined}:</strong> {new Date().toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-US')}</p>
             </div>
           </div>
+        </div>
+      </div>
+    );
+  };
+
+  const AIAssistant = ({ lang }) => {
+    const aiTexts = {
+      en: { title: "AI Assistant", desc: "Get help with your farming questions" },
+      hi: { title: "AI सहायक", desc: "अपने कृषि प्रश्नों में सहायता प्राप्त करें" }
+    };
+    const ait = aiTexts[lang];
+
+    return (
+      <div className="feature-page">
+        <div className="feature-header">
+          <h2>{ait.title}</h2>
+          <p>{ait.desc}</p>
+        </div>
+        <div className="feature-content" style={{ marginTop: '2rem' }}>
+          <ChatBot />
         </div>
       </div>
     );
@@ -817,6 +839,8 @@ function Dashboard({ lang = "en" }) {
         return <Community lang={lang} />;
       case 'marketplace':
         return <MarketPlace lang={lang} />;
+      case 'aiAssistant':
+        return <AIAssistant lang={lang} />;
       default:
         return <UserProfile userInfo={userInfo} lang={lang} />;
     }

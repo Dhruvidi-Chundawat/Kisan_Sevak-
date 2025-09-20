@@ -155,34 +155,6 @@ function Register({ lang = "en" }) {
     return true;
   };
 
-  // Test function to check API with known good data
-  const testAPI = async () => {
-    const testData = {
-      first_name: "John",
-      last_name: "Doe",
-      phone_number: "9876543210",
-      password: "test123456",
-      state: "Gujarat",
-      district: "Ahmedabad", 
-      land_area: "5.5"
-    };
-
-    console.log("Testing API with:", testData);
-    
-    try {
-      const response = await axios.post("http://localhost:8000/signup", testData, {
-        headers: {
-          'Content-Type': 'application/json',
-        }
-      });
-      console.log("Test API Success:", response.data);
-      alert("Test API call successful!");
-    } catch (error) {
-      console.error("Test API Error:", error.response?.data);
-      alert(`Test API failed: ${JSON.stringify(error.response?.data)}`);
-    }
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     
@@ -293,11 +265,6 @@ function Register({ lang = "en" }) {
           </div>
         )}
         {error && <div className="error-message">{error}</div>}
-        
-        {/* Add test button for debugging */}
-        <button type="button" onClick={testAPI} className="test-api-button">
-          🧪 Test API Connection
-        </button>
         
         <form onSubmit={handleSubmit} autoComplete="off">
           <div className="form-group">

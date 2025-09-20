@@ -2,7 +2,7 @@
 
 /* CRITICAL: Force home page container way down below navbar */
 .home-page-container {
-  max-width: 1100px;
+  max-width: 2000px;
   margin: 0 auto;
   padding: 1.5rem 20px;
   background-color: rgba(245, 255, 245, 0.85);

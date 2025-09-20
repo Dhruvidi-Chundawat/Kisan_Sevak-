@@ -113,7 +113,7 @@ function Home({ lang = "en" }) {
     <div 
       className="home-page-container"
       style={{
-        maxWidth: '1100px',
+        maxWidth: '2000px',
         margin: '0 auto',
         padding: '1.5rem 20px',
         backgroundColor: 'rgba(245, 255, 245, 0.85)',
